@@ -54,7 +54,16 @@ def ap(b,pa):
  if p==1 and pa[-1]>27:p=2
  if p==3 and pa[-1]<4:p=4
  q[pa[-1]]=p;return bytes(q)
-TT={};ND=[0];CAP=20000
+def OK(b,m):
+ v=0
+ for a,z in zip(m,m[1:]):
+  if abs(z//4-a//4)==2:v+=300 if b[D[a*32+z]]%2==0 else 100
+ p=b[m[0]];a=m[0];z=m[-1]
+ if p==1:v+=P[z]-P[a]+(150 if z>27 else 0)
+ elif p==3:v+=P[31-z]-P[31-a]+(150 if z<4 else 0)
+ else:v+=K[z]-K[a]
+ return v
+TT={};ND=[0];CAP=55000
 class X(Exception):pass
 def Q(b,w,a,be,pl):
  ND[0]+=1
@@ -65,6 +74,7 @@ def Q(b,w,a,be,pl):
  ms=gn(b,w)
  if not ms:return -10000+pl
  if abs(ms[0][1]//4-ms[0][0]//4)!=2:return a
+ ms.sort(key=lambda m:-OK(b,m))
  for m in ms:
   v=-Q(ap(b,m),-w,-be,-a,pl+1)
   if v>a:a=v
@@ -84,9 +94,10 @@ def S(b,w,d,a,be,pl):
    if a>=be:return v
  ms=gn(b,w)
  if not ms:return -10000+pl
- a0=a;bv=-99999;ms.sort(key=len,reverse=True)
- for m in ms:
-  v=-S(ap(b,m),-w,d-1,-be,-a,pl+1)
+ a0=a;bv=-99999;ms.sort(key=lambda m:-OK(b,m))
+ for j,m in enumerate(ms):
+  v=-S(ap(b,m),-w,d-1,-a-1,-a,pl+1) if j else -S(ap(b,m),-w,d-1,-be,-a,pl+1)
+  if j and a<v<be:v=-S(ap(b,m),-w,d-1,-be,-a,pl+1)
   if v>bv:bv=v
   if v>a:a=v
   if a>=be:break
@@ -95,8 +106,8 @@ def S(b,w,d,a,be,pl):
 def ch(b,w):
  ms=gn(b,w)
  if len(ms)==1:return "".join(SQ[i] for i in ms[0])
- ND[0]=0;TT.clear();best=ms[0]
- for d in(2,4,6,8,10):
+ ND[0]=0;TT.clear();best=ms[0];ms.sort(key=lambda m:-OK(b,m))
+ for d in(2,4,6,8,10,12):
   try:
    nb=best;vs=-99999
    for m in ms:
